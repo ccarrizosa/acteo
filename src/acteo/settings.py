@@ -216,6 +216,38 @@ def _unix_config_dir(environ: Mapping[str, str], home_dir: Path) -> Path:
     return (Path(xdg_base).expanduser() / "acteo").resolve()
 
 
+def _safe_user_home(environ: Mapping[str, str]) -> Path:
+    """Resolve a usable absolute user-home directory safely.
+
+    Args:
+        environ: Environment-variable mapping to inspect.
+
+    Returns:
+        A resolvable absolute directory, preferring explicit home variables.
+    """
+    for key in ("USERPROFILE", "HOME"):
+        value = environ.get(key)
+        if value:
+            return Path(value).expanduser().resolve()
+
+    drive = environ.get("HOMEDRIVE", "")
+    home_path = environ.get("HOMEPATH", "")
+    if drive and home_path:
+        return Path(drive + home_path).expanduser().resolve()
+
+    try:
+        return Path.home().resolve()
+    except (OSError, RuntimeError):
+        pass
+
+    for key in ("LOCALAPPDATA", "APPDATA", "TEMP", "TMP"):
+        value = environ.get(key)
+        if value:
+            return Path(value).expanduser().resolve()
+
+    return Path.cwd().resolve()
+
+
 def default_config_dir(
     platform_name: Optional[str] = None,
     environ: Optional[Mapping[str, str]] = None,
@@ -233,10 +265,18 @@ def default_config_dir(
     """
     platform = platform_name or sys.platform
     environment = environ if environ is not None else os.environ
-    home_dir = Path.home()
 
     if platform == "win32":
+        base = environment.get("LOCALAPPDATA") or environment.get("APPDATA")
+        if base:
+            return str(_windows_config_dir(environment, Path.cwd()))
+        home_dir = _safe_user_home(environment)
         return str(_windows_config_dir(environment, home_dir))
+
+    xdg_base = environment.get("XDG_CONFIG_HOME")
+    if xdg_base:
+        return str(_unix_config_dir(environment, Path.cwd()))
+    home_dir = _safe_user_home(environment)
     return str(_unix_config_dir(environment, home_dir))
 
 

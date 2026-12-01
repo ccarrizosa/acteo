@@ -45,7 +45,7 @@ def startup_log_path(
         if not log_dir.is_dir():
             return None
         return log_path
-    except OSError:
+    except (OSError, RuntimeError):
         return None
 
 
