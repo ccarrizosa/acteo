@@ -14,17 +14,17 @@ DefaultGroupName={#AppName}
 UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\Acteo.exe
 PrivilegesRequired=lowest
-OutputDir=dist\installer
+OutputDir=..\dist\installer
 OutputBaseFilename=Acteo-{#AppVersion}-Setup
 Compression=lzma
 SolidCompression=yes
-LicenseFile=LICENSE
+LicenseFile=..\LICENSE
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "dist\Acteo\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\Acteo\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\Acteo.exe"

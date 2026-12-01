@@ -209,8 +209,9 @@ def test_inno_setup_script_uses_per_user_layout() -> None:
     assert "{localappdata}\\Programs\\{#AppName}" in script
     assert "{autoprograms}" in script
     assert "UninstallDisplayName" in script
-    assert 'Source: "dist\\Acteo\\*"' in script
-    assert "LicenseFile=LICENSE" in script
+    assert 'Source: "..\\dist\\Acteo\\*"' in script
+    assert "LicenseFile=..\\LICENSE" in script
+    assert 'OutputDir=..\\dist\\installer' in script
 
 
 def test_installer_helper_reads_project_version() -> None:
